@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Centro Visibilidade no Desenvolvimento Escolar</title>
+<script>
+/* Proteção: quem não fez login volta para a tela de acesso. */
+var SESSAO = null;
+try { SESSAO = JSON.parse(sessionStorage.getItem("evasao-sessao") || localStorage.getItem("evasao-sessao") || "null"); } catch (e) {}
+if (!SESSAO) location.replace("login.html");
+</script>
+<link rel="stylesheet" href="estilo-onepiece.css">
+</head>
+<body class="painel">
+<header><div class="wrap">
+  <div class="top">
+    <div><h1 data-i18n="h1"></h1><p data-i18n="sub"></p></div>
+    <div class="bar">
+      <span id="user"></span>
+      <div class="lang" role="group" aria-label="Idioma / Language">
+        <button data-lang="pt" aria-pressed="true">Português</button>
+        <button data-lang="en" aria-pressed="false">English</button>
+      </div>
+      <button class="sair" id="btnSair" data-i18n="sair"></button>
+    </div>
+  </div>
+  <nav role="tablist">
+    <button role="tab" data-tab="escolas" aria-selected="true" data-i18n="tEscolas"></button>
+    <button role="tab" data-tab="alunos" aria-selected="false" data-i18n="tAlunos"></button>
+    <button role="tab" data-tab="chamados" aria-selected="false" data-i18n="tChamados"></button>
+  </nav>
+</div></header>
+
+<main class="wrap">
+<section id="escolas">
+  <div class="box">
+    <h2 data-i18n="cadEscola"></h2>
+    <form id="fEscola" class="row">
+      <label><span data-i18n="nomeEscola"></span><input name="nome" required maxlength="80"></label>
+      <label><span data-i18n="cidade"></span><input name="cidade" required maxlength="60"></label>
+      <button class="pri" data-i18n="cadEscola"></button>
+    </form>
+  </div>
+  <div class="box"><h2 data-i18n="escolasCad"></h2><ul class="list" id="listaEscolas"></ul></div>
+</section>
+
+<section id="alunos" hidden>
+  <div class="box">
+    <div class="row">
+      <label><span data-i18n="escola"></span><select id="selEscola"></select></label>
+      <label style="flex:0;min-width:200px;flex-direction:row;align-items:center;gap:8px;color:var(--ink)">
+        <input type="checkbox" id="todos" style="padding:0"> <span data-i18n="todosAl"></span></label>
+    </div>
+  </div>
+  <div class="box">
+    <h2 data-i18n="baixoRend"></h2>
+    <div class="scroll"><table>
+      <thead><tr><th data-i18n="colAluno"></th><th data-i18n="colTurma"></th><th data-i18n="colMedia"></th><th data-i18n="colFaltas"></th><th data-i18n="colRisco"></th><th data-i18n="colMotivo"></th><th></th></tr></thead>
+      <tbody id="tbAlunos"></tbody>
+    </table></div>
+    <div id="vazioAlunos" class="empty" hidden></div>
+  </div>
+  <div class="box">
+    <h2 data-i18n="cadAluno"></h2>
+    <form id="fAluno" class="row">
+      <label><span data-i18n="nome"></span><input name="nome" required maxlength="80"></label>
+      <label><span data-i18n="turma"></span><input name="turma" required maxlength="20"></label>
+      <label><span data-i18n="mediaL"></span><input name="media" type="number" min="0" max="10" step="0.1" required></label>
+      <label><span data-i18n="faltasL"></span><input name="faltas" type="number" min="0" max="100" required></label>
+      <button class="pri" data-i18n="btnAluno"></button>
+    </form>
+  </div>
+</section>
+
+<section id="chamados" hidden>
+  <div class="box">
+    <div class="row">
+      <label><span data-i18n="escola"></span><select id="fcEscola"></select></label>
+      <label><span data-i18n="sit"></span>
+        <select id="fcStatus">
+          <option value="" data-i18n="todas"></option><option value="aberto" data-i18n="aberto"></option>
+          <option value="andamento" data-i18n="andamento"></option><option value="resolvido" data-i18n="resolvido"></option>
+        </select></label>
+    </div>
+  </div>
+  <div class="box"><h2 data-i18n="tChamados"></h2><ul class="list" id="listaChamados"></ul></div>
+</section>
+</main>
+
+<dialog id="dlg">
+  <h2 id="dlgTitulo"></h2>
+  <label><span data-i18n="oQue"></span><textarea id="dlgDesc" rows="3" maxlength="300"></textarea></label>
+  <label style="margin-top:10px"><span data-i18n="respL"></span><input id="dlgResp" maxlength="60" data-ph="respPh"></label>
+  <div class="row" style="justify-content:flex-end">
+    <button class="sec" id="dlgCancela" type="button" data-i18n="cancelar"></button>
+    <button class="pri" id="dlgSalva" type="button" data-i18n="abrir"></button>
+  </div>
+</dialog>
+
+<script>
+/* ---------- Textos (português e inglês) ---------- */
+const T = {
+  pt: {
+    tituloPg: "Centro Visibilidade no Desenvolvimento Escolar",
+    h1: "Evasão escolar: acompanhamento",
+    sub: "Cadastre escolas, veja os alunos com baixo rendimento e abra chamados para agir antes que o aluno abandone os estudos.",
+    ola: "Olá,", sair: "Sair", perf_gestor: "Gestor escolar", perf_professor: "Professor", perf_admin: "Administrador",
+    tEscolas: "Escolas", tAlunos: "Alunos em risco", tChamados: "Chamados",
+    cadEscola: "Cadastrar escola", nomeEscola: "Nome da escola", cidade: "Cidade",
+    escolasCad: "Escolas cadastradas", vazioEscolas: "Nenhuma escola ainda. Cadastre a primeira acima.",
+    resumo: "{c}: {n} alunos, {r} em risco", verRisco: "Ver alunos em risco",
+    escola: "Escola", todosAl: "Mostrar todos os alunos", baixoRend: "Alunos com baixo rendimento",
+    colAluno: "Aluno", colTurma: "Turma", colMedia: "Média", colFaltas: "Faltas", colRisco: "Risco", colMotivo: "Motivo",
+    abrirChamado: "Abrir chamado", vazioAlunos: "Nenhum aluno em risco nesta escola.", vazioSemEscola: "Cadastre uma escola para começar.",
+    cadAluno: "Cadastrar aluno nesta escola", nome: "Nome", turma: "Turma", mediaL: "Média (0 a 10)", faltasL: "Faltas (%)", btnAluno: "Cadastrar aluno",
+    alertaEscola: "Cadastre e selecione uma escola primeiro.",
+    sit: "Situação", todas: "Todas", todasEsc: "Todas as escolas", aberto: "Aberto", andamento: "Em andamento", resolvido: "Resolvido",
+    vazioChamados: "Nenhum chamado aberto. Abra um a partir da lista de alunos em risco.", resp: "Responsável", naoDef: "não definido",
+    dlgT: "Novo chamado", oQue: "O que precisa ser feito?", respL: "Responsável", respPh: "Nome de quem vai acompanhar",
+    cancelar: "Cancelar", abrir: "Abrir chamado",
+    descPadrao: "Entrar em contato com a família e entender o motivo das faltas.", descFallback: "Acompanhar aluno em risco.",
+    alto: "Alto", medio: "Médio", baixo: "Baixo", mFaltas: "faltas", mMedia: "média", semAlertas: "sem alertas"
+  },
+  en: {
+    tituloPg: "School Development Visibility Center",
+    h1: "School dropout tracking",
+    sub: "Register schools, see students who are struggling and open tickets to act before they leave school.",
+    ola: "Hello,", sair: "Sign out", perf_gestor: "School manager", perf_professor: "Teacher", perf_admin: "Administrator",
+    tEscolas: "Schools", tAlunos: "At-risk students", tChamados: "Tickets",
+    cadEscola: "Register school", nomeEscola: "School name", cidade: "City",
+    escolasCad: "Registered schools", vazioEscolas: "No schools yet. Register the first one above.",
+    resumo: "{c}: {n} students, {r} at risk", verRisco: "View at-risk students",
+    escola: "School", todosAl: "Show all students", baixoRend: "Students with low performance",
+    colAluno: "Student", colTurma: "Class", colMedia: "Average", colFaltas: "Absences", colRisco: "Risk", colMotivo: "Reason",
+    abrirChamado: "Open ticket", vazioAlunos: "No at-risk students in this school.", vazioSemEscola: "Register a school to get started.",
+    cadAluno: "Register student in this school", nome: "Name", turma: "Class", mediaL: "Average (0 to 10)", faltasL: "Absences (%)", btnAluno: "Register student",
+    alertaEscola: "Register and select a school first.",
+    sit: "Status", todas: "All", todasEsc: "All schools", aberto: "Open", andamento: "In progress", resolvido: "Resolved",
+    vazioChamados: "No tickets yet. Open one from the at-risk students list.", resp: "Owner", naoDef: "not assigned",
+    dlgT: "New ticket", oQue: "What needs to be done?", respL: "Owner", respPh: "Name of the person following up",
+    cancelar: "Cancel", abrir: "Open ticket",
+    descPadrao: "Contact the family and find out why the student is missing classes.", descFallback: "Follow up with at-risk student.",
+    alto: "High", medio: "Medium", baixo: "Low", mFaltas: "absences", mMedia: "average", semAlertas: "no alerts"
+  }
+};
+
+/* ---------- Idioma (mesma escolha da tela de login) ---------- */
+let lang = "pt";
+try { lang = localStorage.getItem("evasao-lang") || (navigator.language.startsWith("en") ? "en" : "pt"); } catch (e) {}
+const t = k => T[lang][k];
+const f = (k, o) => t(k).replace(/\{(\w+)\}/g, (_, x) => o[x]);
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+function aplicaIdioma() {
+  document.documentElement.lang = lang === "en" ? "en" : "pt-BR";
+  document.title = t("tituloPg");
+  document.querySelectorAll("[data-i18n]").forEach(e => e.textContent = t(e.dataset.i18n));
+  document.querySelectorAll("[data-ph]").forEach(e => e.placeholder = t(e.dataset.ph));
+  document.querySelectorAll("[data-lang]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang));
+  if (SESSAO) $("user").textContent = t("ola") + " " + SESSAO.nome + " · " + (t("perf_" + SESSAO.perfil) || "");
+  render();
+}
+document.querySelectorAll("[data-lang]").forEach(b => b.onclick = () => {
+  lang = b.dataset.lang;
+  try { localStorage.setItem("evasao-lang", lang); } catch (e) {}
+  aplicaIdioma();
+});
+
+/* ---------- Sair ---------- */
+$("btnSair").onclick = () => {
+  try { sessionStorage.removeItem("evasao-sessao"); localStorage.removeItem("evasao-sessao"); } catch (e) {}
+  location.href = "login.html";
+};
+
+/* ---------- Dados ----------
+   Hoje os dados ficam no navegador (localStorage), para você testar a tela.
+   Para ligar ao banco de dados, troque load() e save() por chamadas fetch()
+   à sua API, por exemplo: fetch("/api/escolas") e fetch("/api/chamados"). */
+const KEY = "evasao-v1";
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+
+function seed() {
+  const e1 = uid(), e2 = uid();
+  const al = (esc, nome, turma, media, faltas) => ({ id: uid(), escola: esc, nome, turma, media, faltas });
+  return {
+    escolas: [
+      { id: e1, nome: "Escola Municipal Paulo Freire", cidade: "São Paulo" },
+      { id: e2, nome: "Escola Estadual Machado de Assis", cidade: "Campinas" }
+    ],
+    alunos: [
+      al(e1, "Ana Souza", "7º A", 8.2, 4), al(e1, "Bruno Lima", "7º A", 4.6, 31),
+      al(e1, "Carla Dias", "8º B", 5.8, 18), al(e1, "Diego Rocha", "8º B", 3.9, 12),
+      al(e2, "Elisa Prado", "9º A", 7.1, 9), al(e2, "Felipe Nunes", "9º A", 4.2, 28)
+    ],
+    chamados: []
+  };
+}
+function load() {
+  try { const r = localStorage.getItem(KEY); if (r) return JSON.parse(r); } catch (e) {}
+  return seed();
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {} }
+let db = load();
+// Chamados criados antes do suporte a idiomas guardavam o texto da situação; converte para código.
+const codigo = s => ({ "Aberto": "aberto", "Em andamento": "andamento", "Resolvido": "resolvido" }[s] || s);
+
+/* ---------- Regra de risco (troque depois pelo modelo de IA) ---------- */
+function risco(a) {
+  let p = 0; const m = [];
+  if (a.faltas >= 25) { p += 2; m.push(["mFaltas", a.faltas + "%"]); }
+  else if (a.faltas >= 15) { p += 1; m.push(["mFaltas", a.faltas + "%"]); }
+  if (a.media < 5) { p += 2; m.push(["mMedia", a.media]); }
+  else if (a.media < 6) { p += 1; m.push(["mMedia", a.media]); }
+  return { p, nivel: p >= 3 ? "alto" : p === 2 ? "medio" : "baixo", m };
+}
+const nomeEscola = id => (db.escolas.find(e => e.id === id) || { nome: "?" }).nome;
+
+/* ---------- Abas ---------- */
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("nav button").forEach(x => x.setAttribute("aria-selected", x === b));
+  ["escolas", "alunos", "chamados"].forEach(s => $(s).hidden = s !== b.dataset.tab);
+  render();
+});
+
+/* ---------- Render ---------- */
+function opcoesEscola(sel, comTodas) {
+  const atual = sel.value;
+  sel.innerHTML = (comTodas ? `<option value="">${esc(t("todasEsc"))}</option>` : "") +
+    db.escolas.map(e => `<option value="${e.id}">${esc(e.nome)}</option>`).join("");
+  if ([...sel.options].some(o => o.value === atual)) sel.value = atual;
+}
+
+function render() {
+  // Escolas
+  $("listaEscolas").innerHTML = db.escolas.length ? db.escolas.map(e => {
+    const alunos = db.alunos.filter(a => a.escola === e.id);
+    const emRisco = alunos.filter(a => risco(a).nivel !== "baixo").length;
+    return `<li><div><strong>${esc(e.nome)}</strong><div class="mut">${esc(f("resumo", { c: e.cidade, n: alunos.length, r: emRisco }))}</div></div>
+      <button class="sec" data-ver="${e.id}">${esc(t("verRisco"))}</button></li>`;
+  }).join("") : `<li class="empty">${esc(t("vazioEscolas"))}</li>`;
+  document.querySelectorAll("[data-ver]").forEach(b => b.onclick = () => {
+    $("selEscola").value = b.dataset.ver;
+    document.querySelector('[data-tab="alunos"]').click();
+  });
+
+  // Alunos
+  opcoesEscola($("selEscola"), false);
+  const esc1 = $("selEscola").value;
+  let alunos = db.alunos.filter(a => a.escola === esc1).map(a => ({ a, r: risco(a) }));
+  if (!$("todos").checked) alunos = alunos.filter(x => x.r.nivel !== "baixo");
+  alunos.sort((x, y) => y.r.p - x.r.p);
+  $("tbAlunos").innerHTML = alunos.map(({ a, r }) => `<tr class="r-${r.nivel}">
+    <td>${esc(a.nome)}</td><td>${esc(a.turma)}</td><td>${a.media}</td><td>${a.faltas}%</td>
+    <td><span class="badge ${r.nivel}">${esc(t(r.nivel))}</span></td>
+    <td class="mut">${esc(r.m.length ? r.m.map(([k, v]) => t(k) + " " + v).join(", ") : t("semAlertas"))}</td>
+    <td><button class="sec" data-chamado="${a.id}">${esc(t("abrirChamado"))}</button></td></tr>`).join("");
+  const vazio = $("vazioAlunos");
+  vazio.hidden = alunos.length > 0;
+  vazio.textContent = db.escolas.length ? t("vazioAlunos") : t("vazioSemEscola");
+  document.querySelectorAll("[data-chamado]").forEach(b => b.onclick = () => abrirDialogo(b.dataset.chamado));
+
+  // Chamados
+  opcoesEscola($("fcEscola"), true);
+  const fe = $("fcEscola").value, fs = $("fcStatus").value;
+  const lista = db.chamados.filter(c => (!fe || c.escola === fe) && (!fs || codigo(c.status) === fs));
+  const loc = lang === "en" ? "en-US" : "pt-BR";
+  $("listaChamados").innerHTML = lista.length ? lista.map(c => `<li>
+    <div><strong>${esc(c.aluno)}</strong> <span class="mut">${esc(nomeEscola(c.escola))}</span>
+    <div>${esc(c.descricao)}</div><div class="mut">${esc(t("resp"))}: ${esc(c.responsavel || t("naoDef"))} · ${new Date(c.criado).toLocaleDateString(loc)}</div></div>
+    <select data-status="${c.id}" aria-label="${esc(t("sit"))}">
+      ${["aberto", "andamento", "resolvido"].map(s => `<option value="${s}" ${s === codigo(c.status) ? "selected" : ""}>${esc(t(s))}</option>`).join("")}
+    </select></li>`).join("") : `<li class="empty">${esc(t("vazioChamados"))}</li>`;
+  document.querySelectorAll("[data-status]").forEach(s => s.onchange = () => {
+    db.chamados.find(c => c.id === s.dataset.status).status = s.value; save(); render();
+  });
+}
+
+/* ---------- Formulários ---------- */
+$("fEscola").onsubmit = ev => {
+  ev.preventDefault();
+  const d = new FormData(ev.target);
+  db.escolas.push({ id: uid(), nome: d.get("nome").trim(), cidade: d.get("cidade").trim() });
+  save(); ev.target.reset(); render();
+};
+$("fAluno").onsubmit = ev => {
+  ev.preventDefault();
+  if (!$("selEscola").value) return alert(t("alertaEscola"));
+  const d = new FormData(ev.target);
+  db.alunos.push({ id: uid(), escola: $("selEscola").value, nome: d.get("nome").trim(), turma: d.get("turma").trim(),
+    media: parseFloat(d.get("media")), faltas: parseInt(d.get("faltas"), 10) });
+  save(); ev.target.reset(); render();
+};
+$("selEscola").onchange = render;
+$("todos").onchange = render;
+$("fcEscola").onchange = render;
+$("fcStatus").onchange = render;
+
+/* ---------- Novo chamado ---------- */
+let alunoAtual = null;
+function abrirDialogo(id) {
+  alunoAtual = db.alunos.find(a => a.id === id);
+  $("dlgTitulo").textContent = t("dlgT") + ": " + alunoAtual.nome;
+  $("dlgDesc").value = t("descPadrao");
+  $("dlg").showModal();
+}
+$("dlgCancela").onclick = () => $("dlg").close();
+$("dlgSalva").onclick = () => {
+  db.chamados.unshift({ id: uid(), escola: alunoAtual.escola, aluno: alunoAtual.nome,
+    descricao: $("dlgDesc").value.trim() || t("descFallback"), responsavel: $("dlgResp").value.trim(),
+    status: "aberto", criado: Date.now() });
+  save(); $("dlg").close(); $("dlgResp").value = "";
+  document.querySelector('[data-tab="chamados"]').click();
+};
+
+aplicaIdioma();
+</script>
+</body>
+</html>

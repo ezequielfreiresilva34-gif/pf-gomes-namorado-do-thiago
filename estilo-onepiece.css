@@ -1,0 +1,91 @@
+@import url("https://fonts.googleapis.com/css2?family=Pirata+One&family=Alegreya+Sans:wght@400;500;700&display=swap");
+/* Tema de aventura pirata, inspirado nas cores de One Piece: mar azul, papel de mapa do tesouro,
+   vermelho da fita e amarelo do chapéu de palha. Usa só cores e formas; sem personagens, logos ou imagens oficiais.
+   Para trocar de tema, mude o href do CSS no <head> do login.html e do index.html. */
+:root{--bg:#F1DFB6;--paper:#FBF1D6;--ink:#2B1B0E;--mut:#6B4A2A;--line:#C9A468;--wood:#8A5A2B;--navy:#0B2A4A;--sea:#1E7FB8;--straw:#F2C230;--red:#C8312B;--red-d:#8E1F1A;--err:#A3231C;--ok:#1F6B4A;--alto:#B3261E;--medio:#F2C230;--baixo:#1F7A5A;--head:"Pirata One",Georgia,serif}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Alegreya Sans",Georgia,system-ui,sans-serif;font-size:17px;line-height:1.5;color:var(--ink);background:radial-gradient(ellipse at 18% 8%,#F9EFD2 0,transparent 50%),radial-gradient(ellipse at 88% 85%,rgba(176,125,60,.22) 0,transparent 45%),var(--bg) fixed}
+h1,h2{font-family:var(--head);font-weight:400;letter-spacing:.02em}
+button,input,select,textarea{font-family:inherit}
+input,select,textarea{color:var(--ink);padding:9px 12px;border:2px solid #B8935A;border-radius:6px;background:#FFF9E8;font-size:1rem}
+input:focus,select:focus,textarea:focus{border-color:var(--navy);outline:0;box-shadow:0 0 0 3px rgba(30,127,184,.3)}
+:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
+.pri{background:var(--red);color:#fff;border:2px solid var(--red-d);border-radius:6px;font-family:var(--head);font-size:1.15rem;letter-spacing:.04em;cursor:pointer;box-shadow:0 4px 0 var(--red-d);transition:transform .1s}
+.pri:hover{background:#D63A33}
+.pri:active{transform:translateY(3px);box-shadow:0 1px 0 var(--red-d)}
+.sec{background:var(--paper);color:var(--navy);border:2px solid var(--navy);border-radius:6px;font-weight:700;font-size:.9rem;cursor:pointer}
+.sec:hover{background:var(--navy);color:var(--straw)}
+.mut{color:var(--mut);font-size:.9rem}
+@media(prefers-reduced-motion:reduce){.pri{transition:none}}
+
+/* ===== Login ===== */
+.login{min-height:100vh;display:grid;grid-template-columns:1fr 1fr}
+.login .side{position:relative;overflow:hidden;background:linear-gradient(180deg,var(--navy) 0%,#145B8E 70%,var(--sea) 100%);color:#fff;padding:56px;display:flex;flex-direction:column;justify-content:flex-end}
+.login .side::before{content:"";position:absolute;width:190px;height:190px;border-radius:50%;background:var(--straw);top:48px;right:12%;box-shadow:0 0 0 14px rgba(242,194,48,.25),0 0 0 32px rgba(242,194,48,.12)}
+.login .side::after{content:"";position:absolute;left:0;right:0;bottom:0;height:70px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 30'%3E%3Cpath d='M0 15 Q15 0 30 15 T60 15 T90 15 T120 15 V30 H0Z' fill='%231E7FB8' fill-opacity='.55'/%3E%3C/svg%3E") repeat-x bottom/240px 60px}
+.login .side h1,.login .side p{position:relative;z-index:1}
+.login .side h1{font-size:3.2rem;line-height:1.05;margin:0 0 14px;color:var(--straw);max-width:13ch;text-shadow:2px 2px 0 rgba(0,0,0,.35)}
+.login .side p{margin:0 0 56px;font-size:1.1rem;max-width:36ch}
+.login .panel{display:flex;flex-direction:column;padding:20px 28px}
+.login .lang{align-self:flex-end;display:flex;gap:2px;background:var(--paper);border:2px solid var(--wood);border-radius:6px;padding:2px}
+.login .lang button{border:0;background:transparent;color:var(--mut);padding:5px 14px;border-radius:4px;font-weight:700;font-size:.9rem;cursor:pointer}
+.login .lang button[aria-pressed=true]{background:var(--navy);color:var(--straw)}
+.login .center{flex:1;display:grid;place-items:center}
+.login .card{background:var(--paper);border:2px solid var(--wood);border-radius:10px;padding:34px;width:min(430px,100%);box-shadow:0 6px 0 rgba(90,58,30,.35);outline:1px dashed rgba(138,90,43,.55);outline-offset:-8px}
+.login h2{margin:0 0 4px;font-size:2.3rem;color:var(--navy)}
+.login .sub{margin:0 0 22px;color:var(--mut)}
+.login form[hidden]{display:none}
+.login label{display:block;font-size:.95rem;font-weight:700;color:var(--mut);margin-bottom:14px}
+.login input,.login select{display:block;width:100%;margin-top:4px}
+.login .pw{position:relative;display:block}
+.login .pw button{position:absolute;right:8px;top:50%;transform:translateY(-10%);background:none;border:0;color:var(--navy);font-weight:700;font-size:.85rem;cursor:pointer;padding:6px}
+.login .pw input{padding-right:76px}
+.login .row{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;font-size:.92rem;gap:8px}
+.login .row label{display:flex;gap:6px;align-items:center;margin:0}
+.login .row input{width:auto;margin:0}
+.login .pri{width:100%;padding:11px;font-size:1.3rem}
+.login .link{background:none;border:0;color:var(--navy);font-weight:700;font-size:inherit;cursor:pointer;padding:0;text-decoration:underline;text-decoration-color:var(--red);text-underline-offset:3px}
+.login .alt{margin:18px 0 0;text-align:center;color:var(--mut)}
+.login #msg{min-height:1.4em;margin:0 0 12px;font-weight:700}
+.login #msg.err{color:var(--err)}.login #msg.ok{color:var(--ok)}
+@media(max-width:760px){.login{grid-template-columns:1fr}.login .side{padding:32px 28px;min-height:220px}.login .side h1{font-size:2.3rem}.login .side p{margin-bottom:40px}.login .side::before{width:100px;height:100px;top:20px}}
+
+/* ===== Painel ===== */
+.painel header{position:relative;overflow:hidden;background:linear-gradient(180deg,var(--navy) 0%,#145B8E 100%);color:#fff;padding:24px 16px 0;border-top:8px solid var(--red)}
+.painel header::before{content:"";position:absolute;width:120px;height:120px;border-radius:50%;background:var(--straw);top:-30px;right:6%;box-shadow:0 0 0 10px rgba(242,194,48,.22),0 0 0 22px rgba(242,194,48,.1)}
+.painel .wrap{position:relative;z-index:1;max-width:980px;margin:0 auto}
+.painel .top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.painel .bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:.95rem;font-weight:500}
+.painel .lang{display:flex;gap:2px;background:rgba(0,0,0,.3);border-radius:6px;padding:2px}
+.painel .lang button{border:0;background:transparent;color:#fff;padding:4px 12px;border-radius:4px;font-weight:700;font-size:.85rem;cursor:pointer}
+.painel .lang button[aria-pressed=true]{background:var(--straw);color:var(--navy)}
+.painel .sair{background:transparent;border:2px solid var(--straw);color:var(--straw);border-radius:6px;padding:3px 14px;font-weight:700;font-size:.85rem;cursor:pointer}
+.painel .sair:hover{background:var(--straw);color:var(--navy)}
+.painel h1{margin:0 0 4px;font-size:2.6rem;line-height:1.1;color:var(--straw);text-shadow:2px 2px 0 rgba(0,0,0,.35)}
+.painel header p{margin:0 0 18px;max-width:60ch}
+.painel nav{display:flex;gap:6px;flex-wrap:wrap}
+.painel nav button{background:rgba(255,255,255,.14);border:0;color:#fff;font-weight:700;font-size:1rem;padding:10px 20px;cursor:pointer;border-radius:8px 8px 0 0}
+.painel nav button:hover{background:rgba(255,255,255,.26)}
+.painel nav button[aria-selected=true]{background:#F6E8C4;color:var(--navy);box-shadow:inset 0 4px 0 var(--red)}
+.painel main{padding:24px 16px 56px}
+.painel section[hidden]{display:none}
+.painel .box{background:var(--paper);border:2px solid var(--wood);border-radius:10px;padding:20px;margin-bottom:18px;box-shadow:0 4px 0 rgba(90,58,30,.3);outline:1px dashed rgba(138,90,43,.5);outline-offset:-7px}
+.painel h2{font-size:1.7rem;margin:0 0 14px;color:var(--navy)}
+.painel .row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.painel label{display:flex;flex-direction:column;font-size:.95rem;font-weight:700;color:var(--mut);gap:4px;flex:1;min-width:140px}
+.painel .pri{padding:8px 20px}
+.painel .sec{padding:5px 12px}
+.painel .scroll{overflow-x:auto}
+.painel table{width:100%;border-collapse:collapse;min-width:560px}
+.painel th,.painel td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);font-size:1rem;vertical-align:middle}
+.painel th{color:var(--navy);font-family:var(--head);font-weight:400;font-size:1.1rem;letter-spacing:.03em}
+.painel .badge{display:inline-block;padding:1px 12px;border-radius:4px;font-weight:700;font-size:.85rem;color:#fff}
+.painel .alto{background:var(--alto)}.painel .medio{background:var(--medio);color:#3A2A00}.painel .baixo{background:var(--baixo)}
+.painel tr.r-alto td:first-child{border-left:6px solid var(--alto)}
+.painel tr.r-medio td:first-child{border-left:6px solid var(--medio)}
+.painel .empty{padding:26px;text-align:center;color:var(--mut);font-style:italic}
+.painel .list{list-style:none;margin:0;padding:0}
+.painel .list li{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.painel dialog{border:2px solid var(--wood);border-top:8px solid var(--red);border-radius:10px;padding:24px;width:min(460px,92vw);background:var(--paper);color:var(--ink);box-shadow:0 14px 44px rgba(30,15,0,.4)}
+.painel dialog::backdrop{background:rgba(11,42,74,.6)}
+.painel dialog .row{margin-top:14px}
